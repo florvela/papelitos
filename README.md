@@ -4,9 +4,15 @@
 
 Digital sticky notes for writing a thesis: one color per paper, one idea per note, arranged on a wall until they tell a story.
 
+**[Try it now in your browser](https://florvela.github.io/papelitos/)**: nothing to install, no account.
+
 ![The papelitos wall: colored sticky notes arranged in sections](docs/wall.png)
 
 ## Use it
+
+Open [florvela.github.io/papelitos](https://florvela.github.io/papelitos/) and start. Your papers and notes stay in your browser there too.
+
+Or keep your own copy, which works offline:
 
 1. Go to [github.com/florvela/papelitos](https://github.com/florvela/papelitos), click **Code**, then **Download ZIP**.
 2. Unzip it.
@@ -38,7 +44,7 @@ I used to do this by hand while writing: I read a paper, highlighted what matter
 
 In this browser, on this computer (`localStorage` for notes, IndexedDB for PDFs). Nothing is sent anywhere.
 
-That also means that **if you clear your browser data, your notes are deleted.** Save backups often (menu, then **Save backup**). To move to another computer or browser, take the backup file with you and use **Open backup** there. Backups hold your notes and highlights but not the PDFs: the app asks for each file again when you want to keep reading.
+That also means that **if you clear your browser data, your notes are deleted.** Save backups often (menu, then **Save backup**). To move to another computer or browser, take the backup file with you and use **Open backup** there. The online version and a downloaded copy keep separate notes, so use a backup to move between them too. Backups hold your notes and highlights but not the PDFs: the app asks for each file again when you want to keep reading.
 
 ## FAQ
 
@@ -49,7 +55,7 @@ Yes, as long as the text can be selected. Scanned pages open, but there is no te
 It sits next to it. Keep Zotero for your library and use papelitos to think and order ideas. There is no import yet.
 
 **Do I need internet?**
-Only to download it.
+Only to open the online version or to download your copy. The downloaded copy works offline.
 
 **Does it sync between devices?**
 No. Use the backup file.

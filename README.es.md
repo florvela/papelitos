@@ -4,9 +4,15 @@
 
 Post-its digitales para escribir tu tesis: un color por paper, una idea por papelito, ordenados en una pared hasta que cuenten una historia.
 
+**[Probalo ahora en tu navegador](https://florvela.github.io/papelitos/)**: sin instalar nada y sin cuenta.
+
 ![La pared de papelitos: notas de colores ordenadas en secciones](docs/wall.png)
 
 ## Cómo usarlo
+
+Entrá a [florvela.github.io/papelitos](https://florvela.github.io/papelitos/) y empezá. Ahí también tus papers y notas quedan en tu navegador.
+
+O bajate tu propia copia, que funciona sin internet:
 
 1. Entrá a [github.com/florvela/papelitos](https://github.com/florvela/papelitos), hacé clic en **Code** y después en **Download ZIP**.
 2. Descomprimí el archivo.
@@ -38,7 +44,7 @@ Yo hacía esto a mano cuando estaba escribiendo: leía un paper, resaltaba lo in
 
 En este navegador, en esta computadora (`localStorage` para las notas, IndexedDB para los PDFs). No se manda nada a ningún lado.
 
-Eso también quiere decir que **si borrás los datos del navegador, se borran tus notas.** Guardá copias de seguridad seguido (menú, **Guardar respaldo**). Para pasarte a otra computadora o a otro navegador, llevate ese archivo y abrilo allá con **Abrir respaldo**. El respaldo guarda notas y subrayados, pero no los PDFs: la app te pide cada archivo de nuevo cuando querés seguir leyendo.
+Eso también quiere decir que **si borrás los datos del navegador, se borran tus notas.** Guardá copias de seguridad seguido (menú, **Guardar respaldo**). Para pasarte a otra computadora o a otro navegador, llevate ese archivo y abrilo allá con **Abrir respaldo**. La versión online y la copia descargada guardan notas por separado, así que para pasar de una a otra también usá un respaldo. El respaldo guarda notas y subrayados, pero no los PDFs: la app te pide cada archivo de nuevo cuando querés seguir leyendo.
 
 ## Preguntas frecuentes
 
@@ -49,7 +55,7 @@ Sí, siempre que se pueda seleccionar el texto. Los escaneados se abren, pero no
 Lo complementa. Dejá tu biblioteca en Zotero y usá papelitos para pensar y ordenar las ideas. Por ahora no importa nada desde ahí.
 
 **¿Necesito internet?**
-Solo para descargarlo.
+Solo para abrir la versión online o para descargar tu copia. La copia descargada funciona sin internet.
 
 **¿Se sincroniza entre dispositivos?**
 No. Usá la copia de seguridad.

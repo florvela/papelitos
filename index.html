@@ -304,6 +304,7 @@ body.view-reader #reader { display: flex; flex: 1; flex-direction: column; min-h
     </button>
     <div class="menu" id="menu" hidden>
       <button type="button" data-action="save" data-i18n="saveBackup"></button>
+      <button type="button" data-action="save-notes" data-i18n="saveNotes"></button>
       <button type="button" data-action="open" data-i18n="openBackup"></button>
       <button type="button" data-action="example" data-i18n="loadExample"></button>
       <button type="button" data-action="empty" data-i18n="startEmpty"></button>
@@ -313,7 +314,7 @@ body.view-reader #reader { display: flex; flex: 1; flex-direction: column; min-h
       </div>
     </div>
   </div>
-  <input type="file" id="file-input" accept=".json,application/json" hidden>
+  <input type="file" id="file-input" hidden>
 </header>
 
 <div class="banner warn" id="storage-banner" role="alert" hidden>
@@ -830,7 +831,7 @@ const STRINGS = {
     docDescription: "One colour per paper, one idea per sticky note. Arrange them on a wall until they tell a story, then write from the wall. Free, offline, one file.",
     thesisLabel: "Thesis title", thesisPlaceholder: "Your thesis title", viewLabel: "View", wall: "Wall", draft: "Draft",
     undo: "Undo", menu: "Menu", language: "Language",
-    saveBackup: "Save backup", openBackup: "Open backup", loadExample: "Load example", startEmpty: "Start empty",
+    saveBackup: "Save backup", saveNotes: "Save backup without PDFs", openBackup: "Open backup", loadExample: "Load example", startEmpty: "Start empty",
     exampleBanner: "This is an example.", startOwn: "Start my own",
     storageBroken: "This browser is not saving your work. Save a backup file before you close this page.",
     corrupt: "The saved wall could not be read fully. The original is kept in this browser's storage as “{key}”.",
@@ -855,6 +856,11 @@ const STRINGS = {
     wallReplaced: "Wall replaced", undone: "Undone",
     confirmReplace: "This replaces the wall you have now. You can undo it until you close the page. Save a backup first if you want to keep it. Continue?",
     badBackup: "That file is not a papelitos backup. Nothing changed.", backupOpened: "Backup opened",
+    savingBackup: "Saving backup…", backupSaved: "Backup saved. PDFs included: {n}",
+    backupSkipped: "Backup saved. Not included, because this browser does not have them: {names}",
+    openingBackup: "Opening backup…", backupPdfs: "Backup opened. PDFs included: {n}",
+    backupIncomplete: "Backup opened, but these PDFs are damaged or cut off in the file: {names}",
+    backupNotKept: "Backup opened, but these PDFs could not be saved in this browser. You can read them until you close this page: {names}",
     copyText: "Copy text", downloadMd: "Download Markdown", print: "Print or save as PDF", copied: "Text copied", copyFailed: "Could not copy. Select the text and copy it by hand.",
     references: "References", leftOutOne: "{n} loose note is not in the draft.", leftOutMany: "{n} loose notes are not in the draft.",
     draftEmpty: "Nothing here yet. Drag notes into this section on the wall.", editNote: "Edit note",
@@ -879,7 +885,7 @@ const STRINGS = {
     docDescription: "Un color por paper, una idea por papelito. Acomodalos en una pared hasta que cuenten una historia y escribí desde ahí. Gratis, sin conexión, un solo archivo.",
     thesisLabel: "Título de la tesis", thesisPlaceholder: "El título de tu tesis", viewLabel: "Vista", wall: "Pared", draft: "Borrador",
     undo: "Deshacer", menu: "Menú", language: "Idioma",
-    saveBackup: "Guardar respaldo", openBackup: "Abrir respaldo", loadExample: "Cargar ejemplo", startEmpty: "Empezar de cero",
+    saveBackup: "Guardar respaldo", saveNotes: "Guardar respaldo sin PDFs", openBackup: "Abrir respaldo", loadExample: "Cargar ejemplo", startEmpty: "Empezar de cero",
     exampleBanner: "Esto es un ejemplo.", startOwn: "Empezar el mío",
     storageBroken: "Este navegador no está guardando tu trabajo. Guardá un respaldo antes de cerrar la página.",
     corrupt: "No se pudo leer toda la pared guardada. El original quedó en el almacenamiento del navegador como “{key}”.",
@@ -904,6 +910,11 @@ const STRINGS = {
     wallReplaced: "Pared reemplazada", undone: "Deshecho",
     confirmReplace: "Esto reemplaza la pared que tenés ahora. Podés deshacerlo hasta que cierres la página. Si la querés conservar, guardá un respaldo antes. ¿Seguimos?",
     badBackup: "Ese archivo no es un respaldo de papelitos. No cambió nada.", backupOpened: "Respaldo abierto",
+    savingBackup: "Guardando respaldo…", backupSaved: "Respaldo guardado. PDFs incluidos: {n}",
+    backupSkipped: "Respaldo guardado. No se incluyeron, porque este navegador no los tiene: {names}",
+    openingBackup: "Abriendo respaldo…", backupPdfs: "Respaldo abierto. PDFs incluidos: {n}",
+    backupIncomplete: "Respaldo abierto, pero estos PDFs están dañados o cortados en el archivo: {names}",
+    backupNotKept: "Respaldo abierto, pero estos PDFs no se pudieron guardar en este navegador. Podés leerlos hasta que cierres la página: {names}",
     copyText: "Copiar texto", downloadMd: "Descargar Markdown", print: "Imprimir o guardar como PDF", copied: "Texto copiado", copyFailed: "No se pudo copiar. Seleccioná el texto y copialo a mano.",
     references: "Referencias", leftOutOne: "{n} nota suelta no está en el borrador.", leftOutMany: "{n} notas sueltas no están en el borrador.",
     draftEmpty: "Todavía no hay nada. Arrastrá notas a esta sección en la pared.", editNote: "Editar nota",
@@ -1029,7 +1040,7 @@ function setLang(lang) {
 
 function replaceWall(next, message) {
   const hasOwnWork = state.example !== "pristine" && (state.notes.length || state.papers.length || state.title);
-  if (hasOwnWork && !window.confirm(t("confirmReplace"))) return;
+  if (hasOwnWork && !window.confirm(t("confirmReplace"))) return false;
   const changed = commit(() => {
     // assign over the current object so commit() sees the change
     Object.assign(state, next, { lang: state.lang });
@@ -1037,6 +1048,7 @@ function replaceWall(next, message) {
   }, { replace: true });
   lastPaperId = null;
   if (changed) showToast(t(message));
+  return true;
 }
 
 window.addEventListener("storage", event => {
@@ -1758,33 +1770,93 @@ function toggleMenu(open) {
   $("menu-button").setAttribute("aria-expanded", String(open));
 }
 
-function download(name, content, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
+function download(name, parts, type) {
+  const url = URL.createObjectURL(new Blob(parts, { type }));
   const link = el("a", { href: url, download: name });
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-function saveBackup() {
-  const d = new Date();
-  const date = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
-  download("papelitos-backup-" + date + ".json", JSON.stringify(state, null, 2), "application/json");
+/* Without PDFs a backup is plain JSON. With PDFs it is one line of JSON, whose `pdfFiles`
+   lists {key, name, size}, followed by the bytes of each file in that order. */
+const MAX_WALL_BYTES = 20 * 1024 * 1024;
+let backupBusy = false;
+
+async function saveBackup(withPdfs) {
+  if (backupBusy) return;
+  backupBusy = true;
+  try {
+    const d = new Date();
+    const date = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+    const wall = JSON.parse(JSON.stringify(state)); // the wall as it was when the button was pressed
+    const wanted = new Map(withPdfs ? wall.papers.filter(p => p.pdf).map(p => [p.pdf.key, p.pdf.name]) : []);
+    const pdfFiles = [], parts = [], missing = [];
+    if (wanted.size) showToast(t("savingBackup"), false);
+    for (const [key, name] of wanted) {
+      const record = await getPdf(key);
+      if (!record) { missing.push(name); continue; }
+      const part = new Blob([record.data]);
+      pdfFiles.push({ key, name, size: part.size });
+      parts.push(part);
+    }
+    if (parts.length) download("papelitos-backup-" + date + ".papelitos", [JSON.stringify({ ...wall, pdfFiles }) + "\n", ...parts], "application/octet-stream");
+    else download("papelitos-backup-" + date + ".json", [JSON.stringify(wall, null, 2)], "application/json");
+    if (missing.length) showToast(t("backupSkipped", { names: missing.join(", ") }), false);
+    else if (wanted.size) showToast(t("backupSaved", { n: parts.length }), false);
+  } finally {
+    backupBusy = false;
+  }
 }
 
-function openBackup(file) {
-  const fail = () => showToast(t("badBackup"), false);
-  if (file.size > 10 * 1024 * 1024) { fail(); return; }
-  const reader = new FileReader();
-  reader.onerror = fail;
-  reader.onload = () => {
-    let result = null;
-    try { result = sanitizeState(JSON.parse(String(reader.result).replace(/^\uFEFF/, ""))); } catch (e) { /* not JSON */ }
-    if (!result) { fail(); return; }
-    replaceWall(result.state, "backupOpened");
-  };
-  reader.readAsText(file);
+/* Resolves with { wall, files }, or null if it isn't a backup. Each file is a slice, not read yet. */
+async function readBackup(file) {
+  const parse = text => { try { return JSON.parse(text.replace(/^\uFEFF/, "")); } catch (e) { return null; } };
+  const head = new Uint8Array(await file.slice(0, MAX_WALL_BYTES).arrayBuffer());
+  const end = head.indexOf(10);
+  const first = end > 0 ? parse(new TextDecoder().decode(head.subarray(0, end))) : null;
+  if (!isObject(first) || !Array.isArray(first.pdfFiles)) {
+    return file.size > MAX_WALL_BYTES ? null : { wall: parse(new TextDecoder().decode(head)), files: [] };
+  }
+  const files = [];
+  let at = end + 1;
+  for (const entry of first.pdfFiles) {
+    const info = cleanPdfInfo(entry);
+    if (!info || !Number.isSafeInteger(entry.size) || entry.size < 0) break; // the rest cannot be located
+    files.push({ key: info.key, name: info.name, size: entry.size, part: file.slice(at, at + entry.size) });
+    at += entry.size;
+  }
+  return { wall: first, files };
+}
+
+async function openBackup(file) {
+  if (backupBusy) return;
+  backupBusy = true;
+  try {
+    let backup = null, result = null;
+    try { backup = await readBackup(file); result = backup && sanitizeState(backup.wall); } catch (e) { /* not readable */ }
+    if (!result) { showToast(t("badBackup"), false); return; }
+    if (!replaceWall(result.state, "backupOpened") || !backup.files.length) return;
+    showToast(t("openingBackup"), false);
+    const damaged = [], notKept = [];
+    let restored = 0;
+    for (const { key, name, size, part } of backup.files) {
+      if (!paperWithPdf(key)) continue;
+      if (!(await getPdf(key))) { // a file that is already here is never overwritten
+        let data = null;
+        try { data = await part.arrayBuffer(); } catch (e) { /* not readable */ }
+        if (!data || data.byteLength !== size || !isPdf(data)) { damaged.push(name); continue; }
+        if (!(await keepPdf({ key, name, data }, true))) notKept.push(name);
+        if (reader && reader.key === key && !reader.doc) openReader(reader.paperId, reader.focus);
+      }
+      restored++;
+    }
+    const problems = [damaged.length && t("backupIncomplete", { names: damaged.join(", ") }), notKept.length && t("backupNotKept", { names: notKept.join(", ") })].filter(Boolean);
+    showToast(problems.join(" ") || t("backupPdfs", { n: restored }), past.size > 0);
+  } finally {
+    backupBusy = false;
+  }
 }
 
 const exportLabels = () => ({ untitledThesis: t("untitledThesis"), untitledSection: t("untitledSection"), references: t("references") });
@@ -1818,7 +1890,8 @@ $("menu").addEventListener("click", e => {
   toggleMenu(false);
   $("menu-button").focus();
   if (button.dataset.lang) setLang(button.dataset.lang);
-  else if (button.dataset.action === "save") saveBackup();
+  else if (button.dataset.action === "save") saveBackup(true);
+  else if (button.dataset.action === "save-notes") saveBackup(false);
   else if (button.dataset.action === "open") $("file-input").click();
   else if (button.dataset.action === "example") replaceWall(exampleState(state.lang), "wallReplaced");
   else if (button.dataset.action === "empty") replaceWall(emptyState(state.lang), "wallReplaced");
@@ -1835,12 +1908,12 @@ $("view-draft").addEventListener("click", () => setView("draft"));
 $("undo").addEventListener("click", undo);
 $("toast-undo").addEventListener("click", () => { undo(); $("undo").focus(); });
 $("start-own").addEventListener("click", () => { replaceWall(emptyState(state.lang), "wallReplaced"); if (!state.example) focusKey("empty-add"); });
-$("storage-save").addEventListener("click", saveBackup);
+$("storage-save").addEventListener("click", () => saveBackup(true));
 $("corrupt-close").addEventListener("click", () => { corruptKey = ""; renderChrome(); });
 $("copy-text").addEventListener("click", copyText);
 $("download-md").addEventListener("click", () => {
   const slug = state.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
-  download((slug || "papelitos") + ".md", exportDraft(state, exportLabels(), true), "text/markdown;charset=utf-8");
+  download((slug || "papelitos") + ".md", [exportDraft(state, exportLabels(), true)], "text/markdown;charset=utf-8");
 });
 $("print").addEventListener("click", () => window.print());
 
@@ -1902,15 +1975,18 @@ async function getPdf(key) {
   try { return await pdfTransaction("readonly", store => store.get(key)); } catch (e) { return undefined; }
 }
 
-async function keepPdf(found) {
+/* Resolves with false if the file only stays until the page closes. */
+async function keepPdf(found, quiet) {
   const now = Date.now();
   const record = { data: found.data, name: found.name, size: found.data.byteLength, savedAt: now, lastSeen: now };
   try {
     await pdfTransaction("readwrite", store => store.put(record, found.key));
     sessionPdfs.delete(found.key);
+    return true;
   } catch (e) {
     sessionPdfs.set(found.key, record);
-    showToast(t("pdfNotSaved", { name: found.name }), false);
+    if (!quiet) showToast(t("pdfNotSaved", { name: found.name }), false);
+    return false;
   }
 }
 
@@ -2019,11 +2095,12 @@ async function hasText(doc) {
   return false;
 }
 
+const isPdf = data => String.fromCharCode(...new Uint8Array(data.slice(0, 1024))).includes("%PDF-");
+
 /* Reads a chosen file. Throws an Error whose message is a key in STRINGS. */
 async function readPdfFile(file) {
   const data = await file.arrayBuffer();
-  const head = String.fromCharCode(...new Uint8Array(data.slice(0, 1024)));
-  if (!head.includes("%PDF-")) throw new Error("notPdf");
+  if (!isPdf(data)) throw new Error("notPdf");
   const doc = await openPdf(data, file.name);
   let info = {}, published = "", text = true;
   try {

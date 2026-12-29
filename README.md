@@ -44,7 +44,7 @@ I used to do this by hand while writing: I read a paper, highlighted what matter
 
 In this browser, on this computer (`localStorage` for notes, IndexedDB for PDFs). Nothing is sent anywhere.
 
-That also means that **if you clear your browser data, your notes are deleted.** Save backups often (menu, then **Save backup**). To move to another computer or browser, take the backup file with you and use **Open backup** there. The online version and a downloaded copy keep separate notes, so use a backup to move between them too. Backups hold your notes and highlights but not the PDFs: the app asks for each file again when you want to keep reading.
+That also means that **if you clear your browser data, your notes are deleted.** Save backups often (menu, then **Save backup**). To move to another computer or browser, take the backup file with you and use **Open backup** there. The online version and a downloaded copy keep separate notes, so use a backup to move between them too. A backup holds your notes, your highlights and your PDFs in one `.papelitos` file, so it can be large. **Save backup without PDFs** makes a small one; the app then asks for each paper when you want to keep reading.
 
 ## FAQ
 

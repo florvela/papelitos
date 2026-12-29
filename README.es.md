@@ -44,7 +44,7 @@ Yo hacía esto a mano cuando estaba escribiendo: leía un paper, resaltaba lo in
 
 En este navegador, en esta computadora (`localStorage` para las notas, IndexedDB para los PDFs). No se manda nada a ningún lado.
 
-Eso también quiere decir que **si borrás los datos del navegador, se borran tus notas.** Guardá copias de seguridad seguido (menú, **Guardar respaldo**). Para pasarte a otra computadora o a otro navegador, llevate ese archivo y abrilo allá con **Abrir respaldo**. La versión online y la copia descargada guardan notas por separado, así que para pasar de una a otra también usá un respaldo. El respaldo guarda notas y subrayados, pero no los PDFs: la app te pide cada archivo de nuevo cuando querés seguir leyendo.
+Eso también quiere decir que **si borrás los datos del navegador, se borran tus notas.** Guardá copias de seguridad seguido (menú, **Guardar respaldo**). Para pasarte a otra computadora o a otro navegador, llevate ese archivo y abrilo allá con **Abrir respaldo**. La versión online y la copia descargada guardan notas por separado, así que para pasar de una a otra también usá un respaldo. El respaldo guarda tus notas, tus subrayados y tus PDFs en un solo archivo `.papelitos`, así que puede ser pesado. **Guardar respaldo sin PDFs** hace uno liviano; en ese caso la app te pide cada paper cuando querés seguir leyendo.
 
 ## Preguntas frecuentes
 

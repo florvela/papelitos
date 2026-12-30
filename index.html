@@ -107,12 +107,13 @@ main { min-width: 0; padding: 16px 24px 120px; }
 .note::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 14px; background: rgba(255, 255, 255, .38); border-bottom: 1px solid rgba(29, 43, 107, .07); }
 .note.white::before { background: rgba(29, 43, 107, .06); }
 .note.dim { opacity: .35; }
-.note-text { flex: 1; white-space: pre-wrap; }
+/* long notes end in an ellipsis; opening the note shows all of it */
+.note-text { flex: none; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .idea { font: 600 19px/1.35 var(--hand); }
 .quote { font: 15px/1.45 var(--serif); }
 .note .quote { padding-left: 9px; border-left: 2px solid rgba(29, 43, 107, .5); }
 .note-text.blank { opacity: .65; }
-.note-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 600; }
+.note-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 600; }
 .note-foot .ref { margin-left: auto; text-align: right; }
 
 .placeholder { width: var(--note); border: 2px dashed var(--ink); border-radius: 4px; background: rgba(29, 43, 107, .07); }
@@ -227,6 +228,7 @@ body.view-reader #reader { display: flex; flex: 1; flex-direction: column; min-h
 .reader-side .btn.primary { width: 100%; margin-bottom: 18px; }
 .side-notes { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
 .side-notes .note { width: 100%; min-height: 96px; cursor: pointer; }
+.side-notes .note.current .note-text { display: block; }
 .side-notes .note.current { outline: 3px solid var(--ink); outline-offset: 2px; }
 .side-notes .note.new { animation: peel .3s ease-out; }
 .side-notes li > .btn { margin-top: 8px; }
